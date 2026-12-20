@@ -66,7 +66,9 @@ function Timesheet({ user }: { user: User }) {
   }
 
   function exportCsv() {
-    const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    // Text starting with = + - @ would run as a formula when the file is opened in a spreadsheet, so neutralise it.
+    const safe = (v: unknown) => { const t = String(v ?? ""); return typeof v === "string" && /^[=+\-@\t\r]/.test(t) ? `'${t}` : t; };
+    const cell = (v: unknown) => `"${safe(v).replace(/"/g, '""')}"`;
     const lines = [["Date", "Job", "Start", "End", "Break (min)", "Hours", "Notes"], ...(entries ?? []).map((e) => [e.work_date, e.job, e.start_time.slice(0, 5), e.end_time.slice(0, 5), e.break_min, e.hours, e.notes]), ["", "", "", "", "Total", total, ""]];
     const url = URL.createObjectURL(new Blob([lines.map((l) => l.map(cell).join(",")).join("\n")], { type: "text/csv" }));
     Object.assign(document.createElement("a"), { href: url, download: `hours-${weekStart}.csv` }).click();
