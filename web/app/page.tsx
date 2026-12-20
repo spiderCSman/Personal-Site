@@ -1,25 +1,29 @@
-export const metadata = { title: "Side apps" };
+"use client";
 
+import { Gate } from "@/components/Gate";
+import { APPS } from "@/lib/apps";
+
+// Private menu. Signed-out visitors get the lock screen; signed-in logins see only their own tools.
 export default function Home() {
   return (
-    <main className="wrap">
-      <div className="mono" style={{ marginTop: 36 }}>carterlavigne.dev / apps</div>
-      <h1>Side apps</h1>
-      <p className="lede">Small tools built with Next.js and Supabase. The tracker and timesheet are private behind a login, and every table is locked with row-level security.</p>
-      <div className="rows" style={{ marginTop: 24 }}>
-        <a className="row link-row" href="/apps/tracker/">
-          <div className="co">Job search tracker</div>
-          <div className="sub">Every application, where it stands, and what is coming up.</div>
-        </a>
-        <a className="row link-row" href="/apps/timesheet/">
-          <div className="co">Timesheet</div>
-          <div className="sub">Log hours from a phone, see the week add up.</div>
-        </a>
-        <a className="row link-row" href="/apps/minecraft/">
-          <div className="co">Minecraft server</div>
-          <div className="sub">Live status of a self-hosted modded server. Public, no login.</div>
-        </a>
-      </div>
-    </main>
+    <Gate>
+      {(user, apps) => {
+        const mine = APPS.filter((a) => apps.includes(a.key));
+        return (
+          <>
+            <h1>Your tools</h1>
+            <p className="lede">Signed in as {user.email}. This list comes from the database, and so does the data behind each one.</p>
+            <div className="rows" style={{ marginTop: 24 }}>
+              {mine.length ? mine.map((a) => (
+                <a className="row link-row" href={a.href} key={a.key}>
+                  <div className="co">{a.title}</div>
+                  <div className="sub">{a.blurb}</div>
+                </a>
+              )) : <p className="empty">Nothing has been shared with this login yet.</p>}
+            </div>
+          </>
+        );
+      }}
+    </Gate>
   );
 }

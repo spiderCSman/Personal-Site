@@ -125,5 +125,5 @@ function Timesheet({ user }: { user: User }) {
 }
 
 export default function TimesheetPage() {
-  return <Gate app="Timesheet">{(user) => <Timesheet user={user} key={user.id} />}</Gate>;
+  return <Gate need="timesheet">{(user) => <Timesheet user={user} key={user.id} />}</Gate>;
 }

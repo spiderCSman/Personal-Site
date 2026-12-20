@@ -1,10 +1,12 @@
 # Side apps (Next.js + Supabase)
 
-Small apps that hang off carterlavigne.dev at `/apps/`:
+Private tools that hang off carterlavigne.dev at `/apps/`. Nothing here is public: signed-out visitors only ever see a sign-in screen.
+
+- `/apps/` — the menu. Shows only the tools the signed-in login is allowed to open.
 
 - `/apps/tracker/` — the job tracker UI, reading from Supabase instead of the encrypted file. Used for demo logins with made-up companies.
 - `/apps/timesheet/` — log hours from a phone, save to Supabase, see the weekly total. Replaces a spreadsheet.
-- `/apps/minecraft/` — public status page for a self-hosted Minecraft server. No login, no database; it asks mcstatus.io whether the server answers.
+- `/apps/minecraft/` — status page for a self-hosted Minecraft server. The server address is stored in Supabase, not in this code, and is only returned to logins with access.
 
 The original tracker at `docs/tracker/` is untouched and shares no code path or data with this folder.
 
@@ -14,6 +16,8 @@ The main site is hand-written HTML served by GitHub Pages from `docs/`. This fol
 
 ## Security model
 
+- **Who can open what** is one table, `app_access`: a row per login per app. It is edited only from the Supabase dashboard or the seed script; a login can read its own rows and cannot grant itself anything. Every data policy also checks it, so removing a row cuts off the data, not just the menu tile.
+- Public sign-ups are off, so the only logins are ones you create.
 - Every table has row-level security on (`supabase/schema.sql`). A signed-in user only reaches rows where `user_id = auth.uid()`. Signed-out visitors reach nothing.
 - Tracker tables are read-only from the browser. Writes come from a server-side job using the service-role key (`scripts/seed.mjs` for the demo).
 - Timesheet rows are read and written from the browser, always under the insert/update/delete policies.
@@ -29,7 +33,9 @@ The main site is hand-written HTML served by GitHub Pages from `docs/`. This fol
 5. `pnpm seed` — creates the two demo logins and loads their made-up data. Generated passwords are appended to `.env.local`. Re-run any time to reset the demo.
 6. `pnpm dev` and open http://localhost:3200/apps/tracker/
 
-To use the timesheet for real hours, add your own user in Supabase > Authentication > Users and sign in with it. Your rows stay separate from the demo logins.
+To add your own login, set `OWNER_EMAIL` (and `MINECRAFT_HOST`) in `.env.local` and run `pnpm seed`. The owner login gets the timesheet and the Minecraft page. It deliberately gets no tracker access: the real tracker stays at `/tracker/` with its own passphrase and its data is never loaded into Supabase.
+
+To give someone else access, create their user in Supabase > Authentication > Users, then add rows for them in the `app_access` table.
 
 ## Publishing
 

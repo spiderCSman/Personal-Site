@@ -4,9 +4,11 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import type { User } from "@supabase/supabase-js";
 import { configured, supabase } from "@/lib/supabase";
 import { createPasskey, passkeysSupported, readPasskey } from "@/lib/passkey";
+import type { AppKey } from "@/lib/apps";
 
-// Lock screen + signed-in shell shared by every app. Children only render with a Supabase session.
-export function Gate({ app, children }: { app: string; children: (user: User) => ReactNode }) {
+// Lock screen + signed-in shell shared by every page. Children only render with a Supabase session
+// and, when `need` is set, only if this login has an app_access row for that app.
+export function Gate({ need, children }: { need?: AppKey; children: (user: User, apps: AppKey[]) => ReactNode }) {
   const [user, setUser] = useState<User | null | undefined>(undefined); // undefined = still checking
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -14,6 +16,7 @@ export function Gate({ app, children }: { app: string; children: (user: User) =>
   const [err, setErr] = useState("");
   const [pk, setPk] = useState(false);
   const [pkAdded, setPkAdded] = useState(false);
+  const [apps, setApps] = useState<AppKey[] | null>(null); // null = not loaded yet
   const sessionPass = useRef<string | null>(null); // memory only, so "Add passkey" works right after a password unlock
 
   useEffect(() => {
@@ -23,6 +26,16 @@ export function Gate({ app, children }: { app: string; children: (user: User) =>
     const { data } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
     return () => data.subscription.unsubscribe();
   }, []);
+
+  const userId = user?.id;
+  useEffect(() => {
+    setApps(null);
+    if (!userId) return;
+    let live = true;
+    // Row-level security returns only this login's rows.
+    supabase.from("app_access").select("app").then(({ data }) => { if (live) setApps((data ?? []).map((r) => r.app as AppKey)); });
+    return () => { live = false; };
+  }, [userId]);
 
   async function signIn(e: string, p: string) {
     const { error } = await supabase.auth.signInWithPassword({ email: e, password: p });
@@ -56,7 +69,7 @@ export function Gate({ app, children }: { app: string; children: (user: User) =>
       if (error) { alert("That password didn't work."); return; }
       sessionPass.current = pass;
     }
-    try { await createPasskey(u.email!, pass, app); setPkAdded(true); }
+    try { await createPasskey(u.email!, pass, "carterlavigne.dev"); setPkAdded(true); }
     catch (e) { if ((e as Error)?.name !== "NotAllowedError") alert((e as Error).message || "Couldn't create the passkey on this device."); }
   }
 
@@ -76,7 +89,7 @@ export function Gate({ app, children }: { app: string; children: (user: User) =>
           <h1>Private page</h1>
           {configured ? (
             <>
-              <p className="lede">Sign in to open the {app.toLowerCase()}.</p>
+              <p className="lede">Sign in to continue.</p>
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" aria-label="Email" autoComplete="username" required />
               <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" aria-label="Password" autoComplete="current-password" required />
               <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? "Unlocking…" : "Unlock"}</button>
@@ -97,13 +110,18 @@ export function Gate({ app, children }: { app: string; children: (user: User) =>
         <div className="wrap">
           <a className="brand" href="/">Carter LaVigne<span>.</span></a>
           <div className="head-actions">
+            {need && <a className="mono" href="/apps/">Menu</a>}
             <span className="mono who" title="Signed-in user">{user.email}</span>
             {pk && <button className="btn" type="button" onClick={() => onAddPasskey(user)} disabled={pkAdded}>{pkAdded ? "Passkey added" : "Add passkey"}</button>}
             <button className="btn" type="button" onClick={lock}>Lock</button>
           </div>
         </div>
       </header>
-      <main className="wrap">{children(user)}</main>
+      <main className="wrap">
+        {!apps ? <p className="empty">Loading…</p>
+          : need && !apps.includes(need) ? <><h1>Not available</h1><p className="lede">This login doesn&apos;t have access to this page.</p></>
+          : children(user, apps)}
+      </main>
     </>
   );
 }

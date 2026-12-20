@@ -151,5 +151,5 @@ function Tracker({ user }: { user: User }) {
 }
 
 export default function TrackerPage() {
-  return <Gate app="Job tracker">{(user) => <Tracker user={user} key={user.id} />}</Gate>;
+  return <Gate need="tracker">{(user) => <Tracker user={user} key={user.id} />}</Gate>;
 }
