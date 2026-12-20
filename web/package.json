@@ -1,0 +1,24 @@
+{
+  "name": "carterlavigne-apps",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Next.js + Supabase side apps for carterlavigne.dev, statically exported into ../docs/apps.",
+  "scripts": {
+    "dev": "next dev --port 3200",
+    "build": "next build",
+    "publish:docs": "next build && node scripts/publish.mjs",
+    "seed": "node --env-file=.env.local scripts/seed.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "next": "^16.5.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "^5.9.0"
+  }
+}

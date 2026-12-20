@@ -5,6 +5,8 @@
   "main": "index.js",
   "scripts": {
     "dev": "live-server docs --port=3000 --open=/index.html",
+    "apps:dev": "pnpm --dir web dev",
+    "apps:publish": "pnpm --dir web publish:docs",
     "dev:staging": "live-server docs --port=3100 --open=/staging/index.html"
   },
   "keywords": [
