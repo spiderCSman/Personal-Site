@@ -17,6 +17,7 @@ export function Gate({ need, children }: { need?: AppKey; children: (user: User,
   const [pk, setPk] = useState(false);
   const [pkAdded, setPkAdded] = useState(false);
   const [apps, setApps] = useState<AppKey[] | null>(null); // null = not loaded yet
+  const [isDemo, setIsDemo] = useState(false);
   const sessionPass = useRef<string | null>(null); // memory only, so "Add passkey" works right after a password unlock
 
   useEffect(() => {
@@ -29,11 +30,16 @@ export function Gate({ need, children }: { need?: AppKey; children: (user: User,
 
   const userId = user?.id;
   useEffect(() => {
-    setApps(null);
+    setApps(null); setIsDemo(false);
     if (!userId) return;
     let live = true;
     // Row-level security returns only this login's rows.
-    supabase.from("app_access").select("app").then(({ data }) => { if (live) setApps((data ?? []).map((r) => r.app as AppKey)); });
+    supabase.from("app_access").select("app").then(({ data }) => {
+      if (!live) return;
+      const rows = (data ?? []).map((r) => r.app as string);
+      setIsDemo(rows.includes("demo")); // a flag row set by the seed script, not a page
+      setApps(rows as AppKey[]);
+    });
     return () => { live = false; };
   }, [userId]);
 
@@ -108,6 +114,7 @@ export function Gate({ need, children }: { need?: AppKey; children: (user: User,
         <div className="wrap">
           <a className="brand" href="/">Carter LaVigne<span>.</span></a>
           <div className="head-actions">
+            {isDemo && <span className="pill demo-pill" title="This login holds sample data only">Demo account</span>}
             <span className="mono who" title="Signed-in user">{user.email}</span>
             {need && <a className="btn" href="/apps/">Menu</a>}
             {pk && <button className="btn" type="button" onClick={() => onAddPasskey(user)} disabled={pkAdded}>{pkAdded ? "Passkey added" : "Add passkey"}</button>}

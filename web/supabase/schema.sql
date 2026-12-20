@@ -6,18 +6,20 @@
 -- reach rows whose user_id is their own auth.uid(). Signed-out visitors reach nothing.
 
 -- ---------- who can open what ----------
+-- One row per login per app. Two values are flags, not pages: 'admin' (may switch into demo
+-- accounts) and 'demo' (the pages label the login as a demo account).
 -- One row per login per app. Edited only from the Supabase dashboard or the seed script
 -- (service role); the browser can read its own rows and nothing else.
 
 create table if not exists public.app_access (
   user_id uuid not null references auth.users (id) on delete cascade,
-  app     text not null check (app in ('tracker','timesheet','minecraft','ping','admin')),
+  app     text not null check (app in ('tracker','timesheet','minecraft','ping','admin','demo')),
   primary key (user_id, app)
 );
 -- Re-runs: bring an existing table's allowed values up to date.
 alter table public.app_access drop constraint if exists app_access_app_check;
 alter table public.app_access add constraint app_access_app_check
-  check (app in ('tracker','timesheet','minecraft','ping','admin'));
+  check (app in ('tracker','timesheet','minecraft','ping','admin','demo'));
 alter table public.app_access enable row level security;
 
 drop policy if exists "read own access" on public.app_access;
