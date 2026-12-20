@@ -30,6 +30,7 @@ h2 { font: 400 clamp(1.6rem, 3.4vw, 2.2rem)/1.15 var(--display); margin: 40px 0 
 p.lede { color: var(--ink-soft); max-width: 60ch; margin: 0 0 8px; }
 button, input, select { font: inherit; color: inherit; }
 .btn { border: 1px solid var(--rule-strong); background: var(--surface); padding: 8px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+a.btn { color: var(--ink); text-decoration: none; }
 .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .btn:disabled { opacity: .5; cursor: default; }
 /* lock screen */

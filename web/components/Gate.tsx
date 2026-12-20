@@ -108,8 +108,8 @@ export function Gate({ need, children }: { need?: AppKey; children: (user: User,
         <div className="wrap">
           <a className="brand" href="/">Carter LaVigne<span>.</span></a>
           <div className="head-actions">
-            {need && <a className="mono" href="/apps/">Menu</a>}
             <span className="mono who" title="Signed-in user">{user.email}</span>
+            {need && <a className="btn" href="/apps/">Menu</a>}
             {pk && <button className="btn" type="button" onClick={() => onAddPasskey(user)} disabled={pkAdded}>{pkAdded ? "Passkey added" : "Add passkey"}</button>}
             <button className="btn" type="button" onClick={lock}>Lock</button>
           </div>
