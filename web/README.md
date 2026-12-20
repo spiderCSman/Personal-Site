@@ -37,6 +37,8 @@ To add your own login, set `OWNER_EMAIL` (and `MINECRAFT_HOST`) in `.env.local` 
 
 To give someone else access, create their user in Supabase > Authentication > Users, then add rows for them in the `app_access` table.
 
+The owner login also gets `admin` access. That is not a page: it lets the menu show a "Demo accounts" list for switching into a demo login. The demo passwords for that list live in the `demo_logins` table, readable only with `admin` access, so they are never in the site's code. Only demo accounts belong in that table.
+
 ## Publishing
 
 `pnpm publish:docs` builds and copies the export into `../docs/apps/`. It also creates `docs/.nojekyll`, which GitHub Pages needs in order to serve Next's `_next/` folder. Nothing goes live until that folder is committed and pushed to `main`. Once it is live, add a link to `/apps/` in the homepage header; it is left out until then so the live site never has a dead link. `docs/robots.txt` already disallows `/apps/`.

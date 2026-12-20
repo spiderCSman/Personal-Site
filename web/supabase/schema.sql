@@ -11,9 +11,13 @@
 
 create table if not exists public.app_access (
   user_id uuid not null references auth.users (id) on delete cascade,
-  app     text not null check (app in ('tracker','timesheet','minecraft','ping')),
+  app     text not null check (app in ('tracker','timesheet','minecraft','ping','admin')),
   primary key (user_id, app)
 );
+-- Re-runs: bring an existing table's allowed values up to date.
+alter table public.app_access drop constraint if exists app_access_app_check;
+alter table public.app_access add constraint app_access_app_check
+  check (app in ('tracker','timesheet','minecraft','ping','admin'));
 alter table public.app_access enable row level security;
 
 drop policy if exists "read own access" on public.app_access;
@@ -120,23 +124,39 @@ drop policy if exists "read server if allowed" on public.minecraft_server;
 create policy "read server if allowed" on public.minecraft_server
   for select to authenticated using (public.has_app('minecraft'));
 
+-- ---------- demo account switcher ----------
+-- Lets an admin login jump into a demo account from the menu. The demo passwords are kept here,
+-- not in the site's code, and only a login with 'admin' access can read them. Demo accounts hold
+-- sample data only; never put a real person's password in this table.
+
+create table if not exists public.demo_logins (
+  email    text primary key,
+  label    text not null default '',
+  password text not null
+);
+alter table public.demo_logins enable row level security;
+
+drop policy if exists "admin reads demo logins" on public.demo_logins;
+create policy "admin reads demo logins" on public.demo_logins
+  for select to authenticated using (public.has_app('admin'));
+
 -- ---------- table access ----------
 -- Row-level security decides which rows; these grants decide which actions each role may try
 -- at all. Written out here so the file does not depend on Supabase's project-level defaults.
 -- Signed-out visitors (anon) get nothing. Signed-in users get only what the pages use.
 
 revoke all on public.app_access, public.applications, public.tracker_boards,
-              public.time_entries, public.minecraft_server from anon, authenticated;
+              public.time_entries, public.minecraft_server, public.demo_logins from anon, authenticated;
 
 grant usage on schema public to authenticated, service_role;
 
 grant select on public.app_access, public.applications, public.tracker_boards,
-                public.minecraft_server to authenticated;
+                public.minecraft_server, public.demo_logins to authenticated;
 grant select, insert, update, delete on public.time_entries to authenticated;
 
 -- The seed script and server-side jobs (service role, never in the browser).
 grant all on public.app_access, public.applications, public.tracker_boards,
-             public.time_entries, public.minecraft_server to service_role;
+             public.time_entries, public.minecraft_server, public.demo_logins to service_role;
 
 revoke execute on function public.has_app(text) from public, anon;
 grant  execute on function public.has_app(text) to authenticated, service_role;

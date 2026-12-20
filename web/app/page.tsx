@@ -2,6 +2,7 @@
 
 import { Gate } from "@/components/Gate";
 import { APPS, PUBLIC_LINKS } from "@/lib/apps";
+import { DemoSwitcher } from "@/components/DemoSwitcher";
 
 // Private menu. Signed-out visitors get the lock screen; signed-in logins see only their own tools.
 export default function Home() {
@@ -27,6 +28,7 @@ export default function Home() {
                 </a>
               ))}
             </div>
+            <DemoSwitcher currentEmail={user.email} />
           </>
         );
       }}

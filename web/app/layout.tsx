@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Private",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
-  icons: { icon: "/image/favicon-32x32.png?v=6" },
+  icons: { icon: "/image/favicon-32x32.png?v=7" },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
