@@ -228,6 +228,22 @@ img {
   gap: 8px;
 }
 
+/* Owner sign-in for the private tools at /apps/. Deliberately quiet: it is not for visitors. */
+.signin {
+  font-family: var(--mono);
+  font-size: var(--t-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding: 8px 6px;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.signin:hover {
+  color: var(--ink);
+}
+
 .theme-toggle,
 .nav-toggle {
   width: 38px;

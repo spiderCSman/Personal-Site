@@ -1,4 +1,5 @@
-// Creates the two demo logins and loads their made-up data. Re-running resets both accounts.
+// Creates the two demo logins, loads their made-up data, and sets which apps each login can open.
+// Re-running resets both demo accounts. It never touches the owner login's data.
 // Usage: pnpm seed   (reads web/.env.local)
 //
 // Uses the service-role key, which bypasses row-level security, the same way the daily briefing
@@ -31,6 +32,11 @@ async function ensureUser(slot, fallbackEmail) {
   return made.data.user.id;
 }
 
+async function grant(user_id, apps) {
+  ok(await db.from("app_access").delete().eq("user_id", user_id));
+  ok(await db.from("app_access").insert(apps.map((app) => ({ user_id, app }))));
+}
+
 async function load(user_id, data) {
   for (const t of ["applications", "tracker_boards", "time_entries"]) ok(await db.from(t).delete().eq("user_id", user_id));
   ok(await db.from("tracker_boards").insert({ user_id, ...data.board, updated_at: new Date().toISOString() }));
@@ -42,4 +48,15 @@ const a = await ensureUser("A", "alex@carterlavigne.dev");
 const b = await ensureUser("B", "sam@carterlavigne.dev");
 await load(a, users.a);
 await load(b, users.b);
+// Demo logins exist for recording: made-up tracker and timesheet data, nothing else.
+await grant(a, ["tracker", "timesheet"]);
+await grant(b, ["tracker", "timesheet"]);
+
+// Owner login (optional): real hours and the Minecraft page. It gets no tracker access here on
+// purpose; the real tracker stays at /tracker/ with its own passphrase and is never in Supabase.
+if (env.OWNER_EMAIL) {
+  await grant(await ensureUser("OWNER", env.OWNER_EMAIL), ["timesheet", "minecraft"]);
+  console.log(`Owner login ${env.OWNER_EMAIL} can open: timesheet, minecraft.`);
+}
+if (env.MINECRAFT_HOST) ok(await db.from("minecraft_server").upsert({ id: true, host: env.MINECRAFT_HOST }));
 console.log(`Seeded ${users.a.applications.length} applications for user A and ${users.b.applications.length} for user B.`);
