@@ -58,10 +58,11 @@ const sizes = [users.a, users.b, users.c].map((u) => `${u.applications.length} a
 ok(await db.from("demo_logins").delete().neq("email", ""));
 ok(await db.from("demo_logins").insert(demoLogins.map((d, i) => ({ ...d, label: sizes[i] }))));
 
+// 'demo' is not a page: it makes every page label the login "Demo account".
 // Demo logins exist for recording: made-up tracker and timesheet data, nothing else.
-await grant(a, ["tracker", "timesheet"]);
-await grant(b, ["tracker", "timesheet"]);
-await grant(c, ["tracker", "timesheet"]);
+await grant(a, ["tracker", "timesheet", "demo"]);
+await grant(b, ["tracker", "timesheet", "demo"]);
+await grant(c, ["tracker", "timesheet", "demo"]);
 
 // Owner login (optional): every tool. The seed loads no tracker rows for it, so its tracker opens
 // empty; the real tracker stays at /tracker/ with its own passphrase and is never in Supabase.
