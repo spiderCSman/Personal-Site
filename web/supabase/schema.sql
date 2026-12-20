@@ -119,3 +119,24 @@ alter table public.minecraft_server enable row level security;
 drop policy if exists "read server if allowed" on public.minecraft_server;
 create policy "read server if allowed" on public.minecraft_server
   for select to authenticated using (public.has_app('minecraft'));
+
+-- ---------- table access ----------
+-- Row-level security decides which rows; these grants decide which actions each role may try
+-- at all. Written out here so the file does not depend on Supabase's project-level defaults.
+-- Signed-out visitors (anon) get nothing. Signed-in users get only what the pages use.
+
+revoke all on public.app_access, public.applications, public.tracker_boards,
+              public.time_entries, public.minecraft_server from anon, authenticated;
+
+grant usage on schema public to authenticated, service_role;
+
+grant select on public.app_access, public.applications, public.tracker_boards,
+                public.minecraft_server to authenticated;
+grant select, insert, update, delete on public.time_entries to authenticated;
+
+-- The seed script and server-side jobs (service role, never in the browser).
+grant all on public.app_access, public.applications, public.tracker_boards,
+             public.time_entries, public.minecraft_server to service_role;
+
+revoke execute on function public.has_app(text) from public, anon;
+grant  execute on function public.has_app(text) to authenticated, service_role;
