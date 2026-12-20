@@ -17,6 +17,8 @@ const db = createClient(url, key, { auth: { persistSession: false, autoRefreshTo
 const envFile = fileURLToPath(new URL("../.env.local", import.meta.url));
 const ok = ({ error }) => { if (error) throw error; };
 
+const demoLogins = []; // filled by ensureUser for the demo slots, saved for the admin switcher
+
 async function ensureUser(slot, fallbackEmail) {
   const email = env[`DEMO_${slot}_EMAIL`] || fallbackEmail;
   let password = env[`DEMO_${slot}_PASSWORD`];
@@ -25,6 +27,7 @@ async function ensureUser(slot, fallbackEmail) {
     appendFileSync(envFile, `\nDEMO_${slot}_PASSWORD=${password}\n`);
     console.log(`Generated a password for ${email} and saved it to web/.env.local as DEMO_${slot}_PASSWORD.`);
   }
+  if (slot !== "OWNER") demoLogins.push({ email, password });
   const list = await db.auth.admin.listUsers({ perPage: 1000 }); ok(list);
   const found = list.data.users.find((u) => u.email === email);
   if (found) { ok(await db.auth.admin.updateUserById(found.id, { password })); return found.id; }
@@ -50,6 +53,11 @@ const c = await ensureUser("C", "jordan@carterlavigne.dev");
 await load(a, users.a);
 await load(b, users.b);
 await load(c, users.c);
+// Saved so an admin login can switch into a demo account from the menu (see supabase/schema.sql).
+const sizes = [users.a, users.b, users.c].map((u) => `${u.applications.length} applications, ${u.time.length} hours entries`);
+ok(await db.from("demo_logins").delete().neq("email", ""));
+ok(await db.from("demo_logins").insert(demoLogins.map((d, i) => ({ ...d, label: sizes[i] }))));
+
 // Demo logins exist for recording: made-up tracker and timesheet data, nothing else.
 await grant(a, ["tracker", "timesheet"]);
 await grant(b, ["tracker", "timesheet"]);
@@ -58,8 +66,9 @@ await grant(c, ["tracker", "timesheet"]);
 // Owner login (optional): every tool. The seed loads no tracker rows for it, so its tracker opens
 // empty; the real tracker stays at /tracker/ with its own passphrase and is never in Supabase.
 if (env.OWNER_EMAIL) {
-  await grant(await ensureUser("OWNER", env.OWNER_EMAIL), ["tracker", "timesheet", "minecraft"]);
-  console.log(`Owner login ${env.OWNER_EMAIL} can open: tracker, timesheet, minecraft.`);
+  // 'admin' is not a page: it lets this login read demo_logins and switch into a demo account.
+  await grant(await ensureUser("OWNER", env.OWNER_EMAIL), ["tracker", "timesheet", "minecraft", "admin"]);
+  console.log(`Owner login ${env.OWNER_EMAIL} can open: tracker, timesheet, minecraft, and can switch into the demo accounts.`);
 }
 if (env.MINECRAFT_HOST) ok(await db.from("minecraft_server").upsert({ id: true, host: env.MINECRAFT_HOST }));
 console.log(`Seeded applications: ${users.a.applications.length} for user A, ${users.b.applications.length} for user B, ${users.c.applications.length} for user C.`);

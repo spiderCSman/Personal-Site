@@ -1,5 +1,5 @@
-:HL["/apps/_next/static/chunks/1ig73vqr0-uvm.css","style"]
+:HL["/apps/_next/static/chunks/0q9zzljo0di8y.css","style"]
 :HL["https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"minecraft","h":96,"c":"$Q2"}]]
-0:{"b":"Z-cgKzkCAtvYfyi3J0Lbd","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"VVATc6-nbmCFHrsB0lRYl","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
