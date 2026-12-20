@@ -52,11 +52,11 @@ await load(b, users.b);
 await grant(a, ["tracker", "timesheet"]);
 await grant(b, ["tracker", "timesheet"]);
 
-// Owner login (optional): real hours and the Minecraft page. It gets no tracker access here on
-// purpose; the real tracker stays at /tracker/ with its own passphrase and is never in Supabase.
+// Owner login (optional): every tool. The seed loads no tracker rows for it, so its tracker opens
+// empty; the real tracker stays at /tracker/ with its own passphrase and is never in Supabase.
 if (env.OWNER_EMAIL) {
-  await grant(await ensureUser("OWNER", env.OWNER_EMAIL), ["timesheet", "minecraft"]);
-  console.log(`Owner login ${env.OWNER_EMAIL} can open: timesheet, minecraft.`);
+  await grant(await ensureUser("OWNER", env.OWNER_EMAIL), ["tracker", "timesheet", "minecraft"]);
+  console.log(`Owner login ${env.OWNER_EMAIL} can open: tracker, timesheet, minecraft.`);
 }
 if (env.MINECRAFT_HOST) ok(await db.from("minecraft_server").upsert({ id: true, host: env.MINECRAFT_HOST }));
 console.log(`Seeded ${users.a.applications.length} applications for user A and ${users.b.applications.length} for user B.`);

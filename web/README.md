@@ -33,7 +33,7 @@ The main site is hand-written HTML served by GitHub Pages from `docs/`. This fol
 5. `pnpm seed` — creates the two demo logins and loads their made-up data. Generated passwords are appended to `.env.local`. Re-run any time to reset the demo.
 6. `pnpm dev` and open http://localhost:3200/apps/tracker/
 
-To add your own login, set `OWNER_EMAIL` (and `MINECRAFT_HOST`) in `.env.local` and run `pnpm seed`. The owner login gets the timesheet and the Minecraft page. It deliberately gets no tracker access: the real tracker stays at `/tracker/` with its own passphrase and its data is never loaded into Supabase.
+To add your own login, set `OWNER_EMAIL` (and `MINECRAFT_HOST`) in `.env.local` and run `pnpm seed`. The owner login gets every tool. The seed loads no tracker rows for it, so its tracker opens empty: the real tracker stays at `/tracker/` with its own passphrase and its data is never loaded into Supabase.
 
 To give someone else access, create their user in Supabase > Authentication > Users, then add rows for them in the `app_access` table.
 
