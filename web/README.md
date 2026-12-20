@@ -39,7 +39,7 @@ To give someone else access, create their user in Supabase > Authentication > Us
 
 ## Publishing
 
-`pnpm publish:docs` builds and copies the export into `../docs/apps/`. It also creates `docs/.nojekyll`, which GitHub Pages needs in order to serve Next's `_next/` folder. Nothing goes live until that folder is committed and pushed to `main`. `docs/robots.txt` already disallows `/apps/`.
+`pnpm publish:docs` builds and copies the export into `../docs/apps/`. It also creates `docs/.nojekyll`, which GitHub Pages needs in order to serve Next's `_next/` folder. Nothing goes live until that folder is committed and pushed to `main`. Once it is live, add a link to `/apps/` in the homepage header; it is left out until then so the live site never has a dead link. `docs/robots.txt` already disallows `/apps/`.
 
 ## Demo data
 

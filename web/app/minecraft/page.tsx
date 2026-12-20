@@ -13,7 +13,7 @@ type Status = { online: boolean; retrieved_at: number; players?: { online: numbe
 const FACTS: [string, string][] = [
   ["Pack", "BETTER FANTASY, about 320 mods"],
   ["Version", "Minecraft 1.21.1 on NeoForge"],
-  ["Host", "Spare Windows 10 PC (i5-6500, wired), Java 21"],
+  ["Host", "Spare PC at home on a wired connection"],
   ["Reachable through", "playit.gg tunnel, so no ports are opened on the home router and the home IP stays hidden"],
   ["Seats", "8 players"],
 ];
@@ -21,7 +21,7 @@ const FACTS: [string, string][] = [
 const HISTORY: [string, string][] = [
   ["Aternos", "Where the world started. The world was exported and carried over when the server moved."],
   ["Oracle Cloud", "Network, firewall rule and startup script were ready, but the ARM instance never launched: every attempt failed with \"out of host capacity.\""],
-  ["Spare PC + playit.gg", "Where it runs now. The server listens only on localhost and the tunnel gives friends one hostname to join."],
+  ["Spare PC + tunnel", "Where it runs now. The server listens only on localhost and the tunnel gives friends one hostname to join."],
 ];
 
 const CHANGES = [

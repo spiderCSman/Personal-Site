@@ -61,13 +61,11 @@ export function Gate({ need, children }: { need?: AppKey; children: (user: User,
   }
 
   async function onAddPasskey(u: User) {
-    let pass = sessionPass.current;
+    const pass = sessionPass.current;
     if (!pass) {
-      pass = prompt("Enter your password once to create a passkey:");
-      if (!pass) return;
-      const { error } = await supabase.auth.signInWithPassword({ email: u.email!, password: pass });
-      if (error) { alert("That password didn't work."); return; }
-      sessionPass.current = pass;
+      // No prompt(): it would show the password unmasked. Send them through the masked sign-in form instead.
+      alert("To add a passkey, press Lock, sign in once with your password, then press Add passkey.");
+      return;
     }
     try { await createPasskey(u.email!, pass, "carterlavigne.dev"); setPkAdded(true); }
     catch (e) { if ((e as Error)?.name !== "NotAllowedError") alert((e as Error).message || "Couldn't create the passkey on this device."); }
