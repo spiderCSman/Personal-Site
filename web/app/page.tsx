@@ -1,7 +1,7 @@
 "use client";
 
 import { Gate } from "@/components/Gate";
-import { APPS } from "@/lib/apps";
+import { APPS, PUBLIC_LINKS } from "@/lib/apps";
 
 // Private menu. Signed-out visitors get the lock screen; signed-in logins see only their own tools.
 export default function Home() {
@@ -20,6 +20,12 @@ export default function Home() {
                   <div className="sub">{a.blurb}</div>
                 </a>
               )) : <p className="empty">Nothing has been shared with this login yet.</p>}
+              {PUBLIC_LINKS.map((a) => (
+                <a className="row link-row" href={a.href} key={a.href}>
+                  <div className="co">{a.title}</div>
+                  <div className="sub">{a.blurb}</div>
+                </a>
+              ))}
             </div>
           </>
         );

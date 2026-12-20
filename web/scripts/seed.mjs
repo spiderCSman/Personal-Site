@@ -1,5 +1,5 @@
-// Creates the two demo logins, loads their made-up data, and sets which apps each login can open.
-// Re-running resets both demo accounts. It never touches the owner login's data.
+// Creates the three demo logins, loads their made-up data, and sets which apps each login can open.
+// Re-running resets the demo accounts. It never touches the owner login's data.
 // Usage: pnpm seed   (reads web/.env.local)
 //
 // Uses the service-role key, which bypasses row-level security, the same way the daily briefing
@@ -41,16 +41,19 @@ async function load(user_id, data) {
   for (const t of ["applications", "tracker_boards", "time_entries"]) ok(await db.from(t).delete().eq("user_id", user_id));
   ok(await db.from("tracker_boards").insert({ user_id, ...data.board, updated_at: new Date().toISOString() }));
   ok(await db.from("applications").insert(data.applications.map((a) => ({ user_id, ...a }))));
-  ok(await db.from("time_entries").insert(timeRows(data.time).map((r) => ({ user_id, ...r }))));
+  if (data.time.length) ok(await db.from("time_entries").insert(timeRows(data.time).map((r) => ({ user_id, ...r }))));
 }
 
 const a = await ensureUser("A", "alex@carterlavigne.dev");
 const b = await ensureUser("B", "sam@carterlavigne.dev");
+const c = await ensureUser("C", "jordan@carterlavigne.dev");
 await load(a, users.a);
 await load(b, users.b);
+await load(c, users.c);
 // Demo logins exist for recording: made-up tracker and timesheet data, nothing else.
 await grant(a, ["tracker", "timesheet"]);
 await grant(b, ["tracker", "timesheet"]);
+await grant(c, ["tracker", "timesheet"]);
 
 // Owner login (optional): every tool. The seed loads no tracker rows for it, so its tracker opens
 // empty; the real tracker stays at /tracker/ with its own passphrase and is never in Supabase.
@@ -59,4 +62,4 @@ if (env.OWNER_EMAIL) {
   console.log(`Owner login ${env.OWNER_EMAIL} can open: tracker, timesheet, minecraft.`);
 }
 if (env.MINECRAFT_HOST) ok(await db.from("minecraft_server").upsert({ id: true, host: env.MINECRAFT_HOST }));
-console.log(`Seeded ${users.a.applications.length} applications for user A and ${users.b.applications.length} for user B.`);
+console.log(`Seeded applications: ${users.a.applications.length} for user A, ${users.b.applications.length} for user B, ${users.c.applications.length} for user C.`);

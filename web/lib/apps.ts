@@ -7,3 +7,8 @@ export const APPS: { key: AppKey; title: string; blurb: string; href: string }[]
   { key: "timesheet", title: "Timesheet", blurb: "Log hours from a phone, see the week add up.", href: "/apps/timesheet/" },
   { key: "minecraft", title: "Minecraft server", blurb: "Whether the server is up and who is on.", href: "/apps/minecraft/" },
 ];
+
+// Public pages listed on the menu for convenience. They need no login and hold no account data.
+export const PUBLIC_LINKS = [
+  { title: "To-do list", blurb: "Public demo. Tasks are saved in this browser only.", href: "/projects/todo/" },
+];
