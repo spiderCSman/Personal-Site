@@ -4,7 +4,7 @@ Private tools that hang off carterlavigne.dev at `/apps/`. Nothing here is publi
 
 - `/apps/` — the menu. Shows only the tools the signed-in login is allowed to open.
 
-- `/apps/tracker/` — the job tracker UI, reading from Supabase instead of the encrypted file. Used for demo logins with made-up companies.
+- `/apps/tracker/` — the job tracker UI, reading from Supabase instead of the encrypted file. Used for demo logins with sample data.
 - `/apps/timesheet/` — log hours from a phone, save to Supabase, see the weekly total. Replaces a spreadsheet.
 - `/apps/minecraft/` — status page for a self-hosted Minecraft server. The server address is stored in Supabase, not in this code, and is only returned to logins with access.
 
@@ -30,7 +30,7 @@ The main site is hand-written HTML served by GitHub Pages from `docs/`. This fol
 2. SQL Editor: paste and run `supabase/schema.sql`.
 3. `cp .env.example .env.local` and fill in the project URL, anon key and service-role key.
 4. `pnpm install`
-5. `pnpm seed` — creates the two demo logins and loads their made-up data. Generated passwords are appended to `.env.local`. Re-run any time to reset the demo.
+5. `pnpm seed` — creates the three demo logins (large, medium and brand-new accounts) and loads their sample data. Generated passwords are appended to `.env.local`. Re-run any time to reset the demo.
 6. `pnpm dev` and open http://localhost:3200/apps/tracker/
 
 To add your own login, set `OWNER_EMAIL` (and `MINECRAFT_HOST`) in `.env.local` and run `pnpm seed`. The owner login gets every tool. The seed loads no tracker rows for it, so its tracker opens empty: the real tracker stays at `/tracker/` with its own passphrase and its data is never loaded into Supabase.
@@ -43,4 +43,4 @@ To give someone else access, create their user in Supabase > Authentication > Us
 
 ## Demo data
 
-Everything in `scripts/demo-data.mjs` is invented: companies, people and job sites. None of it comes from the real tracker. Any resemblance to a real company is coincidental; rename anything you like before recording.
+The companies in `scripts/demo-data.mjs` are well-known names used as examples. Every application, status, person and job site is invented, and none of it comes from the real tracker. Each demo tracker says so on screen.
