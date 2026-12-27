@@ -49,7 +49,7 @@ if (navToggle && nav) {
     if (e.key === "Escape") setNav(false);
   });
 
-  window.matchMedia("(min-width: 701px)").addEventListener("change", (e) => {
+  window.matchMedia("(min-width: 901px)").addEventListener("change", (e) => {
     if (e.matches) setNav(false);
   });
 }

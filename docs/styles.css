@@ -958,9 +958,14 @@ img {
   }
 }
 
-@media (max-width: 700px) {
+/* Mobile nav. The full link row plus Sign in needs about 870px, so the menu button takes over at 900px. */
+@media (max-width: 900px) {
   .site-header {
     position: relative;
+  }
+
+  .header-inner {
+    gap: 12px;
   }
 
   .nav {

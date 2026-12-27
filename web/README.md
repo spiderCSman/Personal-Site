@@ -6,6 +6,7 @@ Private tools that hang off carterlavigne.dev at `/apps/`. Nothing here is publi
 
 - `/apps/tracker/` — the job tracker UI, reading from Supabase instead of the encrypted file. Used for demo logins with sample data.
 - `/apps/timesheet/` — log hours from a phone, save to Supabase, see the weekly total. Replaces a spreadsheet.
+- `/apps/todo/` — a to-do list saved to Supabase, private to each login. The browser-only version at `/projects/todo/` is a separate public demo.
 - `/apps/minecraft/` — status page for a self-hosted Minecraft server. The server address is stored in Supabase, not in this code, and is only returned to logins with access.
 
 The original tracker at `docs/tracker/` is untouched and shares no code path or data with this folder.
@@ -20,7 +21,7 @@ The main site is hand-written HTML served by GitHub Pages from `docs/`. This fol
 - Public sign-ups are off, so the only logins are ones you create.
 - Every table has row-level security on (`supabase/schema.sql`). A signed-in user only reaches rows where `user_id = auth.uid()`. Signed-out visitors reach nothing.
 - Tracker tables are read-only from the browser. Writes come from a server-side job using the service-role key (`scripts/seed.mjs` for the demo).
-- Timesheet rows are read and written from the browser, always under the insert/update/delete policies.
+- Timesheet and to-do rows are read and written from the browser, always under the insert/update/delete policies.
 - Passkey unlock works the same way as the original tracker: the login secret is stored as the passkey's user handle and released only after Face ID / Touch ID, then used to sign in to Supabase.
 - Each page has a "Row-level security check" button that runs three live queries (unfiltered select, select of other users' rows, insert as another user) and shows what the database allowed.
 
@@ -45,4 +46,4 @@ The owner login also gets `admin` access. That is not a page: it lets the menu s
 
 ## Demo data
 
-The companies in `scripts/demo-data.mjs` are well-known names used as examples. Every application, status, person and job site is invented, and none of it comes from the real tracker. Each demo tracker says so on screen.
+Everything in `scripts/demo-data.mjs` is made up: every company, application, status, person and job site. None of it comes from the real tracker, which is a separate encrypted file at `docs/tracker/`. Each demo tracker says so on screen. Sample hours are dated back from the day the seed runs and skip weekends, Dec 24, Dec 25 and Jan 1, so reseed on the day you record.

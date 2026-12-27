@@ -7,8 +7,9 @@ import { createPasskey, passkeysSupported, readPasskey } from "@/lib/passkey";
 import type { AppKey } from "@/lib/apps";
 
 // Lock screen + signed-in shell shared by every page. Children only render with a Supabase session
-// and, when `need` is set, only if this login has an app_access row for that app.
-export function Gate({ need, children }: { need?: AppKey; children: (user: User, apps: AppKey[]) => ReactNode }) {
+// and, when `need` is set, only if this login has an app_access row for that app. `allowDemo` also lets
+// a demo login in, so the page can show example data without granting that app's access.
+export function Gate({ need, allowDemo = false, children }: { need?: AppKey; allowDemo?: boolean; children: (user: User, apps: AppKey[]) => ReactNode }) {
   const [user, setUser] = useState<User | null | undefined>(undefined); // undefined = still checking
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -124,7 +125,7 @@ export function Gate({ need, children }: { need?: AppKey; children: (user: User,
       </header>
       <main className="wrap">
         {!apps ? <p className="empty">Loading…</p>
-          : need && !apps.includes(need) ? <><h1>Not available</h1><p className="lede">This login doesn&apos;t have access to this page.</p></>
+          : need && !apps.includes(need) && !(allowDemo && isDemo) ? <><h1>Not available</h1><p className="lede">This login doesn&apos;t have access to this page.</p></>
           : children(user, apps)}
       </main>
     </>

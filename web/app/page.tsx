@@ -1,7 +1,7 @@
 "use client";
 
 import { Gate } from "@/components/Gate";
-import { APPS, PUBLIC_LINKS } from "@/lib/apps";
+import { APPS } from "@/lib/apps";
 import { DemoSwitcher } from "@/components/DemoSwitcher";
 
 // Private menu. Signed-out visitors get the lock screen; signed-in logins see only their own tools.
@@ -9,7 +9,9 @@ export default function Home() {
   return (
     <Gate>
       {(user, apps) => {
-        const mine = APPS.filter((a) => apps.includes(a.key));
+        // Demo logins also get the Minecraft tile: that page shows example data to them and never reads the real server.
+        const isDemo = (apps as string[]).includes("demo");
+        const mine = APPS.filter((a) => apps.includes(a.key) || (isDemo && a.key === "minecraft"));
         return (
           <>
             <h1>Your tools</h1>
@@ -21,12 +23,6 @@ export default function Home() {
                   <div className="sub">{a.blurb}</div>
                 </a>
               )) : <p className="empty">Nothing has been shared with this login yet.</p>}
-              {PUBLIC_LINKS.map((a) => (
-                <a className="row link-row" href={a.href} key={a.href}>
-                  <div className="co">{a.title}</div>
-                  <div className="sub">{a.blurb}</div>
-                </a>
-              ))}
             </div>
             <DemoSwitcher currentEmail={user.email} />
           </>

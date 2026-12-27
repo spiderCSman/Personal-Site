@@ -8,7 +8,14 @@ import { supabase } from "@/lib/supabase";
 // and row-level security only returns it to logins with "minecraft" access.
 const statusUrl = (host: string) => `https://api.mcstatus.io/v2/status/java/${host}`;
 
-type Status = { online: boolean; retrieved_at: number; players?: { online: number; max: number }; version?: { name_clean: string } };
+// Field names match mcstatus.io's v2 Java status response (see the node-mcstatus types).
+type Status = {
+  online: boolean;
+  retrieved_at: number;
+  players?: { online: number; max: number; list?: { uuid: string; name_clean: string }[] };
+  version?: { name_clean: string } | null;
+  motd?: { clean: string };
+};
 
 const FACTS: [string, string][] = [
   ["Pack", "BETTER FANTASY, about 320 mods"],
@@ -81,6 +88,30 @@ function Minecraft() {
         </div>
       </div>
 
+      {status?.online && <Players status={status} />}
+      <About />
+      <footer className="mono">Status from mcstatus.io, refreshed every minute.</footer>
+    </>
+  );
+}
+
+// Who is on and the server's message of the day. Servers may send an empty player list even when people are on.
+function Players({ status }: { status: Status }) {
+  const names = status.players?.list ?? [];
+  return (
+    <>
+      {status.motd?.clean && <p className="lede" style={{ marginTop: 10 }}>&ldquo;{status.motd.clean}&rdquo;</p>}
+      <h2>Playing now</h2>
+      {names.length
+        ? <div className="rows">{names.map((p) => <div className="row" key={p.uuid}><div className="co">{p.name_clean}</div></div>)}</div>
+        : <p className="empty">The server didn&apos;t share player names.</p>}
+    </>
+  );
+}
+
+function About() {
+  return (
+    <>
       <h2>Setup</h2>
       <div className="card"><dl>{FACTS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
 
@@ -91,11 +122,52 @@ function Minecraft() {
 
       <h2>Changes on top of the pack</h2>
       <div className="rows">{CHANGES.map((c) => <div className="row" key={c}><div className="sub">{c}</div></div>)}</div>
-      <footer className="mono">Status from mcstatus.io, refreshed every minute.</footer>
+    </>
+  );
+}
+
+// What the page looks like while the server is on, for demo logins. Everything here is made up and
+// fixed in this file: it never reads the minecraft_server table, so the real address can't reach a demo login.
+const EXAMPLE: Status = {
+  online: true,
+  retrieved_at: Date.now(),
+  players: { online: 3, max: 8, list: [
+    { uuid: "example-1", name_clean: "RebarRaccoon" },
+    { uuid: "example-2", name_clean: "CopperKettle" },
+    { uuid: "example-3", name_clean: "SlabPour" },
+  ] },
+  version: { name_clean: "1.21.1" },
+  motd: { clean: "BETTER FANTASY · friends only" },
+};
+
+function MinecraftExample() {
+  const [copied, setCopied] = useState(false);
+  const status = EXAMPLE;
+  useEffect(() => { document.title = "Minecraft server"; }, []);
+  return (
+    <>
+      <span className="pill demo-pill page-pill">Example data</span>
+      <h1>Minecraft server</h1>
+      <p className="lede">A modded server for friends, self-hosted on a spare PC at home. This is an example of the page while the server is on. The names and address are made up.</p>
+      <div className="total">
+        <b>Online<small>{status.players!.online} of {status.players!.max} playing</small></b>
+        <span className="pill t-interview">checked {new Date(status.retrieved_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>
+      </div>
+      <div className="rows" style={{ marginTop: 24 }}>
+        <div className="row">
+          <div className="co mono-co">play.example.net</div>
+          <div className="st"><button className="btn" onClick={() => navigator.clipboard.writeText("play.example.net").then(() => setCopied(true))}>{copied ? "Copied" : "Copy address"}</button></div>
+          <div className="sub">Server address · {status.version!.name_clean}</div>
+        </div>
+      </div>
+      <Players status={status} />
+      <About />
+      <footer className="mono">Example data. The live page checks mcstatus.io every minute.</footer>
     </>
   );
 }
 
 export default function MinecraftPage() {
-  return <Gate need="minecraft">{() => <Minecraft />}</Gate>;
+  // Logins with minecraft access get the live page. A demo login without it gets the example and never queries the server address.
+  return <Gate need="minecraft" allowDemo>{(_user, apps) => (apps.includes("minecraft") ? <Minecraft /> : <MinecraftExample />)}</Gate>;
 }

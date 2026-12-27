@@ -1,4 +1,4 @@
--- carterlavigne.dev side apps: job tracker (demo) and timesheet.
+-- carterlavigne.dev side apps: job tracker (demo), timesheet and to-do list.
 -- Run once in Supabase > SQL Editor. Safe to re-run.
 --
 -- Security model: the browser talks to Supabase directly with the public anon key,
@@ -13,13 +13,13 @@
 
 create table if not exists public.app_access (
   user_id uuid not null references auth.users (id) on delete cascade,
-  app     text not null check (app in ('tracker','timesheet','minecraft','ping','admin','demo')),
+  app     text not null check (app in ('tracker','timesheet','minecraft','todo','ping','admin','demo')),
   primary key (user_id, app)
 );
 -- Re-runs: bring an existing table's allowed values up to date.
 alter table public.app_access drop constraint if exists app_access_app_check;
 alter table public.app_access add constraint app_access_app_check
-  check (app in ('tracker','timesheet','minecraft','ping','admin','demo'));
+  check (app in ('tracker','timesheet','minecraft','todo','ping','admin','demo'));
 alter table public.app_access enable row level security;
 
 drop policy if exists "read own access" on public.app_access;
@@ -113,6 +113,37 @@ drop policy if exists "delete own entries" on public.time_entries;
 create policy "delete own entries" on public.time_entries
   for delete to authenticated using ((select auth.uid()) = user_id and public.has_app('timesheet'));
 
+-- ---------- to-do list ----------
+-- Read and written from the browser, always scoped to the signed-in user.
+
+create table if not exists public.todos (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  text       text not null check (length(trim(text)) between 1 and 200),
+  done       boolean not null default false,
+  position   double precision not null default 0, -- sort order; fractions let one row move without renumbering the rest
+  created_at timestamptz not null default now()
+);
+create index if not exists todos_user_idx on public.todos (user_id, position);
+
+alter table public.todos enable row level security;
+
+drop policy if exists "read own todos" on public.todos;
+create policy "read own todos" on public.todos
+  for select to authenticated using ((select auth.uid()) = user_id and public.has_app('todo'));
+
+drop policy if exists "add own todos" on public.todos;
+create policy "add own todos" on public.todos
+  for insert to authenticated with check ((select auth.uid()) = user_id and public.has_app('todo'));
+
+drop policy if exists "edit own todos" on public.todos;
+create policy "edit own todos" on public.todos
+  for update to authenticated using ((select auth.uid()) = user_id and public.has_app('todo')) with check ((select auth.uid()) = user_id and public.has_app('todo'));
+
+drop policy if exists "delete own todos" on public.todos;
+create policy "delete own todos" on public.todos
+  for delete to authenticated using ((select auth.uid()) = user_id and public.has_app('todo'));
+
 -- ---------- minecraft status ----------
 -- The server address lives here, not in the site's code, so only allowed logins ever receive it.
 
@@ -148,17 +179,17 @@ create policy "admin reads demo logins" on public.demo_logins
 -- Signed-out visitors (anon) get nothing. Signed-in users get only what the pages use.
 
 revoke all on public.app_access, public.applications, public.tracker_boards,
-              public.time_entries, public.minecraft_server, public.demo_logins from anon, authenticated;
+              public.time_entries, public.todos, public.minecraft_server, public.demo_logins from anon, authenticated;
 
 grant usage on schema public to authenticated, service_role;
 
 grant select on public.app_access, public.applications, public.tracker_boards,
                 public.minecraft_server, public.demo_logins to authenticated;
-grant select, insert, update, delete on public.time_entries to authenticated;
+grant select, insert, update, delete on public.time_entries, public.todos to authenticated;
 
 -- The seed script and server-side jobs (service role, never in the browser).
 grant all on public.app_access, public.applications, public.tracker_boards,
-             public.time_entries, public.minecraft_server, public.demo_logins to service_role;
+             public.time_entries, public.todos, public.minecraft_server, public.demo_logins to service_role;
 
 revoke execute on function public.has_app(text) from public, anon;
 grant  execute on function public.has_app(text) to authenticated, service_role;

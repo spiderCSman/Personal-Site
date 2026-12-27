@@ -31,7 +31,7 @@ export function DemoSwitcher({ currentEmail }: { currentEmail?: string }) {
   return (
     <section>
       <h2>Demo accounts</h2>
-      <p className="lede">Only your login sees this list. Switching signs you in as that account; press Lock to come back to your own.</p>
+      <p className="lede">Only your login sees this list. Switching signs you in as that account. Lock signs you out completely, so sign back in as yourself afterwards.</p>
       <div className="rows" style={{ marginTop: 16 }}>
         {demos.map((d) => (
           <button className="row link-row row-btn" type="button" key={d.email} onClick={() => go(d)}>

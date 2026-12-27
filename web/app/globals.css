@@ -19,8 +19,8 @@
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
 .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
 header { border-bottom: 1px solid var(--rule); }
-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
-.head-actions { display: flex; gap: 8px; align-items: center; }
+header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 56px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+.head-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
 .brand { font-weight: 600; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .brand span { color: var(--accent); }
 .mono { font-family: var(--mono); font-size: .76rem; color: var(--ink-faint); letter-spacing: .02em; }
@@ -63,6 +63,8 @@ a.btn { color: var(--ink); text-decoration: none; }
 .t-rejected { background: var(--bad-wash); color: var(--bad); }
 .t-unsubmitted { background: transparent; border: 1px dashed var(--rule-strong); }
 .demo-pill { background: var(--warn-wash); color: var(--warn); }
+.page-pill { margin-top: 28px; }
+.page-pill + h1 { margin-top: 12px; }
 .t-applied { background: var(--accent-wash); color: var(--accent); }
 .rows { border-top: 1px solid var(--rule); }
 .row { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
@@ -115,6 +117,17 @@ footer { margin: 48px 0 40px; }
   .entry-form .f-date { grid-column: span 2; } .entry-form .f-job { grid-column: span 4; }
   .entry-form .f-start, .entry-form .f-end, .entry-form .f-break { grid-column: span 2; }
 }
+/* to-do list */
+.todo-add { display: flex; gap: 10px; margin-top: 24px; }
+.todo-add input { flex: 1; min-width: 0; padding: 11px 14px; border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--surface); font-size: 16px; }
+.todo-count { margin-left: auto; }
+.todo-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); cursor: grab; }
+.todo-row.dragging { opacity: .4; }
+.todo-row input[type=checkbox] { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.todo-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.todo-text.done { color: var(--ink-faint); text-decoration: line-through; }
+.todo-edit { flex: 1; min-width: 0; padding: 6px 10px; border: 1px solid var(--accent); border-radius: 8px; background: var(--surface); font-size: 16px; }
+.todo-actions { display: flex; gap: 14px; flex: none; }
 @media (max-width: 560px) {
   .row { grid-template-columns: 1fr; } .row .st { grid-column: 1; grid-row: auto; text-align: left; }
   .who { display: none; }
