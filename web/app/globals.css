@@ -1,5 +1,4 @@
-/* Tokens and component styles carried over from docs/tracker/index.html so the Supabase-backed
-   tracker looks identical to the original. Timesheet styles are layered at the bottom. */
+/* Design tokens and component styles shared by every private tool. Timesheet styles are layered at the bottom. */
 :root {
   --bg: #fbfaf7; --bg-tint: #f4f2ec; --surface: #fff; --ink: #14130f; --ink-soft: #55524a; --ink-faint: #8a8578;
   --rule: #e4e0d6; --rule-strong: #cbc5b6; --accent: #5b34e8; --accent-wash: rgba(91,52,232,.08);

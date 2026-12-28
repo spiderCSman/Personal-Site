@@ -65,8 +65,8 @@ await grant(a, ["tracker", "timesheet", "todo", "demo"]);
 await grant(b, ["tracker", "timesheet", "todo", "demo"]);
 await grant(c, ["tracker", "timesheet", "todo", "demo"]);
 
-// Owner login (optional): every tool. The seed loads no tracker rows for it, so its tracker opens
-// empty; the real tracker stays at /tracker/ with its own passphrase and is never in Supabase.
+// Owner login (optional): every tool. The seed never loads or changes
+// tracker rows for it.
 if (env.OWNER_EMAIL) {
   // 'admin' is not a page: it lets this login read demo_logins and switch into a demo account.
   await grant(await ensureUser("OWNER", env.OWNER_EMAIL), ["tracker", "timesheet", "minecraft", "todo", "admin"]);

@@ -4,12 +4,10 @@ Private tools that hang off carterlavigne.dev at `/apps/`. Nothing here is publi
 
 - `/apps/` — the menu. Shows only the tools the signed-in login is allowed to open.
 
-- `/apps/tracker/` — the job tracker UI, reading from Supabase instead of the encrypted file. Used for demo logins with sample data.
+- `/apps/tracker/` — a job application tracker, read from Supabase. Each login sees only its own rows; the demo logins hold sample data.
 - `/apps/timesheet/` — log hours from a phone, save to Supabase, see the weekly total. Replaces a spreadsheet.
 - `/apps/todo/` — a to-do list saved to Supabase, private to each login. The browser-only version at `/projects/todo/` is a separate public demo.
 - `/apps/minecraft/` — status page for a self-hosted Minecraft server. The server address is stored in Supabase, not in this code, and is only returned to logins with access.
-
-The original tracker at `docs/tracker/` is untouched and shares no code path or data with this folder.
 
 ## How it fits the static site
 
@@ -22,7 +20,7 @@ The main site is hand-written HTML served by GitHub Pages from `docs/`. This fol
 - Every table has row-level security on (`supabase/schema.sql`). A signed-in user only reaches rows where `user_id = auth.uid()`. Signed-out visitors reach nothing.
 - Tracker tables are read-only from the browser. Writes come from a server-side job using the service-role key (`scripts/seed.mjs` for the demo).
 - Timesheet and to-do rows are read and written from the browser, always under the insert/update/delete policies.
-- Passkey unlock works the same way as the original tracker: the login secret is stored as the passkey's user handle and released only after Face ID / Touch ID, then used to sign in to Supabase.
+- Passkeys are verified by Supabase: the device signs a one-time challenge after Face ID / Touch ID, and Supabase checks it against the public key stored when the passkey was added. No password is stored in the passkey.
 - Each page has a "Row-level security check" button that runs three live queries (unfiltered select, select of other users' rows, insert as another user) and shows what the database allowed.
 
 ## Setup (one time)
@@ -34,7 +32,7 @@ The main site is hand-written HTML served by GitHub Pages from `docs/`. This fol
 5. `pnpm seed` — creates the three demo logins (large, medium and brand-new accounts) and loads their sample data. Generated passwords are appended to `.env.local`. Re-run any time to reset the demo.
 6. `pnpm dev` and open http://localhost:3200/apps/tracker/
 
-To add your own login, set `OWNER_EMAIL` (and `MINECRAFT_HOST`) in `.env.local` and run `pnpm seed`. The owner login gets every tool. The seed loads no tracker rows for it, so its tracker opens empty: the real tracker stays at `/tracker/` with its own passphrase and its data is never loaded into Supabase.
+To add your own login, set `OWNER_EMAIL` (and `MINECRAFT_HOST`) in `.env.local` and run `pnpm seed`. The owner login gets every tool. The seed never loads or changes tracker rows for it.
 
 To give someone else access, create their user in Supabase > Authentication > Users, then add rows for them in the `app_access` table.
 
@@ -46,4 +44,4 @@ The owner login also gets `admin` access. That is not a page: it lets the menu s
 
 ## Demo data
 
-Everything in `scripts/demo-data.mjs` is made up: every company, application, status, person and job site. None of it comes from the real tracker, which is a separate encrypted file at `docs/tracker/`. Each demo tracker says so on screen. Sample hours are dated back from the day the seed runs and skip weekends, Dec 24, Dec 25 and Jan 1, so reseed on the day you record.
+Everything in `scripts/demo-data.mjs` is made up: every company, application, status, person and job site. None of it comes from a real job search. Each demo tracker says so on screen. Sample hours are dated back from the day the seed runs and skip weekends, Dec 24, Dec 25 and Jan 1, so reseed on the day you record.

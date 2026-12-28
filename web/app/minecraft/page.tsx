@@ -43,6 +43,7 @@ function Minecraft() {
   const [status, setStatus] = useState<Status | null>(null);
   const [failed, setFailed] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [shown, setShown] = useState(false); // hidden until asked for, so the address isn't on screen by default
 
   useEffect(() => {
     document.title = "Minecraft server";
@@ -82,8 +83,8 @@ function Minecraft() {
 
       <div className="rows" style={{ marginTop: 24 }}>
         <div className="row">
-          <div className="co mono-co">{host}</div>
-          <div className="st"><button className="btn" onClick={() => navigator.clipboard.writeText(host).then(() => setCopied(true))}>{copied ? "Copied" : "Copy address"}</button></div>
+          <div className="co mono-co">{shown ? host : "Address hidden"}</div>
+          <div className="st"><button className="btn" aria-expanded={shown} onClick={() => setShown(!shown)}>{shown ? "Hide address" : "Show address"}</button> <button className="btn" onClick={() => navigator.clipboard.writeText(host).then(() => setCopied(true))}>{copied ? "Copied" : "Copy address"}</button></div>
           <div className="sub">Server address{status?.online && status.version ? ` · ${status.version.name_clean}` : ""}</div>
         </div>
       </div>

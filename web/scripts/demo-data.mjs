@@ -1,5 +1,5 @@
 // Sample data for the three demo logins. Every company, application, status, person and job site is
-// made up, and none of it comes from the real tracker, which is a separate encrypted file.
+// made up, and none of it comes from the real tracker, which is separate and private.
 // The three accounts are different sizes on purpose (large, medium, brand new) so the stats, filters
 // and empty states can all be shown. Dates are relative to today so the demo never goes stale.
 
@@ -17,7 +17,7 @@ const app = (ago, company, role, type, status, details = null) => {
 };
 
 const SAMPLE = "Sample data: every company and application here is made up.";
-const GMAIL = "Sample data. On my real tracker, a scheduled job reads my job email each morning and updates an encrypted file. This demo is loaded by the seed script.";
+const GMAIL = "Sample data. On my real tracker, a scheduled job reads my job email each morning and updates it. This demo is loaded by the seed script.";
 
 export const users = {
   // Large account: about two months of steady applying.
