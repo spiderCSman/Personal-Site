@@ -132,3 +132,9 @@ footer { margin: 48px 0 40px; }
   .who { display: none; }
   .t-row { grid-template-columns: 1fr auto; } .t-row .st { grid-column: 2; grid-row: 1 / span 2; text-align: right; }
 }
+/* encrypted tracker */
+.vault { width: min(420px, 100%); }
+.vault input { width: 100%; padding: 12px 14px; border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--surface); margin: 10px 0 0; }
+.vault-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.vault .btn-primary { width: 100%; padding: 12px; margin-top: 16px; }
+.vault .err { color: var(--bad); font-size: .9rem; min-height: 1.4em; margin-top: 10px; }

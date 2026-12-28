@@ -4,7 +4,7 @@ Private tools that hang off carterlavigne.dev at `/apps/`. Nothing here is publi
 
 - `/apps/` — the menu. Shows only the tools the signed-in login is allowed to open.
 
-- `/apps/tracker/` — a job application tracker, read from Supabase. Each login sees only its own rows; the demo logins hold sample data.
+- `/apps/tracker/` — a job application tracker, read from Supabase. Demo logins read plain rows of sample data. The owner's tracker is encrypted (see below).
 - `/apps/timesheet/` — log hours from a phone, save to Supabase, see the weekly total. Replaces a spreadsheet.
 - `/apps/todo/` — a to-do list saved to Supabase, private to each login. The browser-only version at `/projects/todo/` is a separate public demo.
 - `/apps/minecraft/` — status page for a self-hosted Minecraft server. The server address is stored in Supabase, not in this code, and is only returned to logins with access.
@@ -18,7 +18,8 @@ The main site is hand-written HTML served by GitHub Pages from `docs/`. This fol
 - **Who can open what** is one table, `app_access`: a row per login per app. It is edited only from the Supabase dashboard or the seed script; a login can read its own rows and cannot grant itself anything. Every data policy also checks it, so removing a row cuts off the data, not just the menu tile.
 - Public sign-ups are off, so the only logins are ones you create.
 - Every table has row-level security on (`supabase/schema.sql`). A signed-in user only reaches rows where `user_id = auth.uid()`. Signed-out visitors reach nothing.
-- Tracker tables are read-only from the browser. Writes come from a server-side job using the service-role key (`scripts/seed.mjs` for the demo).
+- Demo tracker tables are read-only from the browser. `scripts/seed.mjs` fills them with the service-role key.
+- The owner's tracker is end-to-end encrypted (`supabase/add-vault.sql`, `lib/vault.ts`). Data is locked with a public key before it is sent, and the private key is stored only after being locked with a passphrase that never leaves the browser. The daily job uses `scripts/push-tracker.mjs` with a key that can replace the locked data but not read it.
 - Timesheet and to-do rows are read and written from the browser, always under the insert/update/delete policies.
 - Passkeys are verified by Supabase: the device signs a one-time challenge after Face ID / Touch ID, and Supabase checks it against the public key stored when the passkey was added. No password is stored in the passkey.
 - Each page has a "Row-level security check" button that runs three live queries (unfiltered select, select of other users' rows, insert as another user) and shows what the database allowed.
@@ -26,7 +27,7 @@ The main site is hand-written HTML served by GitHub Pages from `docs/`. This fol
 ## Setup (one time)
 
 1. Create a Supabase project. In Authentication > Sign In / Providers, turn off "Allow new users to sign up" so only seeded accounts exist.
-2. SQL Editor: paste and run `supabase/schema.sql`.
+2. SQL Editor: paste and run `supabase/schema.sql`, then `supabase/add-vault.sql`.
 3. `cp .env.example .env.local` and fill in the project URL, anon key and service-role key.
 4. `pnpm install`
 5. `pnpm seed` — creates the three demo logins (large, medium and brand-new accounts) and loads their sample data. Generated passwords are appended to `.env.local`. Re-run any time to reset the demo.
