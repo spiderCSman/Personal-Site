@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { configured, supabase } from "@/lib/supabase";
-import { createPasskey, passkeysSupported, readPasskey } from "@/lib/passkey";
+import { addPasskey, passkeysSupported, signInWithPasskey } from "@/lib/passkey";
+import { demosSetAside, endOwnerSession, exitDemo, forgetOwner } from "@/lib/owner";
+import { IDLE_MINUTES, idleExpired, markActive, watchIdle } from "@/lib/idle";
 import type { AppKey } from "@/lib/apps";
 
 // Lock screen + signed-in shell shared by every page. Children only render with a Supabase session
@@ -19,19 +21,31 @@ export function Gate({ need, allowDemo = false, children }: { need?: AppKey; all
   const [pkAdded, setPkAdded] = useState(false);
   const [apps, setApps] = useState<AppKey[] | null>(null); // null = not loaded yet
   const [isDemo, setIsDemo] = useState(false);
-  const sessionPass = useRef<string | null>(null); // memory only, so "Add passkey" works right after a password unlock
+  const [canExit, setCanExit] = useState(false); // the owner switched here, so there is an account to go back to
 
   useEffect(() => {
     setPk(passkeysSupported());
     if (!configured) { setUser(null); return; }
-    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
-    return () => data.subscription.unsubscribe();
+    let live = true;
+    let stop = () => {};
+    (async () => {
+      const { data: s } = await supabase.auth.getSession();
+      if (s.session && idleExpired()) await autoLock(); // left open past the limit: lock before showing anything
+      if (!live) return;
+      const { data } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_OUT") forgetOwner(); // also covers Lock pressed in another tab
+        setUser(session?.user ?? null);
+      });
+      stop = () => data.subscription.unsubscribe();
+    })();
+    return () => { live = false; stop(); };
   }, []);
 
   const userId = user?.id;
+  useEffect(() => (userId ? watchIdle(autoLock) : undefined), [userId]);
+
   useEffect(() => {
-    setApps(null); setIsDemo(false);
+    setApps(null); setIsDemo(false); setCanExit(false);
     if (!userId) return;
     let live = true;
     // Row-level security returns only this login's rows.
@@ -39,6 +53,7 @@ export function Gate({ need, allowDemo = false, children }: { need?: AppKey; all
       if (!live) return;
       const rows = (data ?? []).map((r) => r.app as string);
       setIsDemo(rows.includes("demo")); // a flag row set by the seed script, not a page
+      setCanExit(rows.includes("demo") && demosSetAside() !== null);
       setApps(rows as AppKey[]);
     });
     return () => { live = false; };
@@ -47,40 +62,43 @@ export function Gate({ need, allowDemo = false, children }: { need?: AppKey; all
   async function signIn(e: string, p: string) {
     const { error } = await supabase.auth.signInWithPassword({ email: e, password: p });
     if (error) throw error;
-    sessionPass.current = p;
+  }
+
+  async function autoLock() {
+    setUser(null); // hide the page first: ending the sessions can be slow when offline
+    setErr(`Locked after ${IDLE_MINUTES} minutes without activity.`);
+    await lock();
   }
 
   async function onSubmit(ev: FormEvent) {
     ev.preventDefault();
-    setErr(""); setBusy(true);
+    setErr(""); setBusy(true); markActive();
     try { await signIn(email.trim(), password); setPassword(""); }
     catch { setErr("That email and password didn't work."); }
     finally { setBusy(false); }
   }
 
   async function onPasskey() {
-    setErr("");
-    try { const c = await readPasskey(); await signIn(c.email, c.password); }
-    catch (e) {
-      if ((e as Error)?.name === "NotAllowedError") return; // user cancelled
-      setErr("That passkey didn't work. Use the password, then add a new passkey.");
-    }
+    setErr(""); setBusy(true); markActive();
+    try { await signInWithPasskey(); } // onAuthStateChange picks up the new session
+    catch { setErr("That passkey didn't work. Use the password, then add a new passkey."); }
+    finally { setBusy(false); }
   }
 
-  async function onAddPasskey(u: User) {
-    const pass = sessionPass.current;
-    if (!pass) {
-      // No prompt(): it would show the password unmasked. Send them through the masked sign-in form instead.
-      alert("To add a passkey, press Lock, sign in once with your password, then press Add passkey.");
-      return;
-    }
-    try { await createPasskey(u.email!, pass, "carterlavigne.dev"); setPkAdded(true); }
-    catch (e) { if ((e as Error)?.name !== "NotAllowedError") alert((e as Error).message || "Couldn't create the passkey on this device."); }
+  async function onAddPasskey() {
+    try { if (await addPasskey()) setPkAdded(true); }
+    catch (e) { alert((e as Error)?.message || "Couldn't create the passkey on this device."); }
+  }
+
+  async function onExitDemo() {
+    try { await exitDemo(); location.assign("/apps/"); }
+    catch { forgetOwner(); setCanExit(false); alert("Your own sign-in has ended. Press Lock, then sign in as yourself."); }
   }
 
   async function lock() {
-    sessionPass.current = null; setPkAdded(false);
+    setPkAdded(false);
     document.title = "Private"; // don't leave the app name in the tab once locked
+    await endOwnerSession();
     await supabase.auth.signOut({ scope: "local" });
   }
 
@@ -98,7 +116,7 @@ export function Gate({ need, allowDemo = false, children }: { need?: AppKey; all
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" aria-label="Email" autoComplete="username" required />
               <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" aria-label="Password" autoComplete="current-password" required />
               <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? "Unlocking…" : "Unlock"}</button>
-              {pk && <button className="btn" type="button" onClick={onPasskey}>Unlock with passkey</button>}
+              {pk && <button className="btn" type="button" onClick={onPasskey} disabled={busy}>Unlock with passkey</button>}
               <div className="err" role="alert">{err}</div>
             </>
           ) : (
@@ -118,7 +136,8 @@ export function Gate({ need, allowDemo = false, children }: { need?: AppKey; all
             {isDemo && <span className="pill demo-pill" title="This login holds sample data only">Demo account</span>}
             <span className="mono who" title="Signed-in user">{user.email}</span>
             {need && <a className="btn" href="/apps/">Menu</a>}
-            {pk && <button className="btn" type="button" onClick={() => onAddPasskey(user)} disabled={pkAdded}>{pkAdded ? "Passkey added" : "Add passkey"}</button>}
+            {canExit && <button className="btn" type="button" onClick={onExitDemo}>Exit demo</button>}
+            {pk && <button className="btn" type="button" onClick={onAddPasskey} disabled={pkAdded}>{pkAdded ? "Passkey added" : "Add passkey"}</button>}
             <button className="btn" type="button" onClick={lock}>Lock</button>
           </div>
         </div>
