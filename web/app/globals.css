@@ -138,3 +138,5 @@ footer { margin: 48px 0 40px; }
 .vault-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .vault .btn-primary { width: 100%; padding: 12px; margin-top: 16px; }
 .vault .err { color: var(--bad); font-size: .9rem; min-height: 1.4em; margin-top: 10px; }
+.vault .keep { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--ink-soft); font-size: .9rem; }
+.vault .keep input { width: auto; margin: 0; }

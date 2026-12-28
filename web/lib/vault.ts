@@ -47,3 +47,26 @@ export function suggestPassphrase(): string {
   const set = "abcdefghijkmnpqrstuvwxyz23456789"; // no l, o, 0 or 1
   return Array.from(rnd(20), (x) => set[x & 31]).join("").replace(/(.{5})(?=.)/g, "$1-");
 }
+
+// Remembered devices: the opened private key is kept in this browser's IndexedDB as a CryptoKey that
+// can't be exported, filed under the vault's fingerprint so a reset vault never matches an old key.
+// The passphrase is not stored. Reading the locked data still needs a signed-in session.
+const idb = <T,>(mode: IDBTransactionMode, run: (st: IDBObjectStore) => IDBRequest<T>) => new Promise<T>((res, rej) => {
+  const open = indexedDB.open("clv-vault", 1);
+  open.onupgradeneeded = () => open.result.createObjectStore("keys");
+  open.onerror = () => rej(open.error);
+  open.onsuccess = () => {
+    const tx = open.result.transaction("keys", mode), req = run(tx.objectStore("keys"));
+    tx.oncomplete = () => { open.result.close(); res(req.result); };
+    tx.onerror = tx.onabort = () => { open.result.close(); rej(tx.error); };
+  };
+});
+export async function rememberKey(pub: PublicKey, key: CryptoKey): Promise<boolean> {
+  const id = await fingerprint(pub);
+  try { await idb("readwrite", (st) => { st.clear(); return st.put(key, id); }); navigator.storage?.persist?.().catch(() => {}); return true; } catch { return false; }
+}
+export async function rememberedKey(pub: PublicKey): Promise<CryptoKey | null> {
+  const id = await fingerprint(pub);
+  try { return (await idb<CryptoKey | undefined>("readonly", (st) => st.get(id))) ?? null; } catch { return null; }
+}
+export const forgetKeys = () => idb("readwrite", (st) => st.clear()).then(() => true, () => false);
